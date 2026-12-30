@@ -51,9 +51,21 @@ const CheckoutPage = () => {
     country: defaultAddr?.country || 'India',
   });
 
+  const onlinePaymentReady = Boolean(
+    capabilities.razorpayEnabled || capabilities.sandboxAvailable
+  );
+
   const [saveAddress, setSaveAddress] = useState(false);
   const [notes, setNotes] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('upi');
+  const [paymentMethod, setPaymentMethod] = useState(
+    onlinePaymentReady ? 'upi' : settings.codEnabled ? 'cod' : 'upi'
+  );
+
+  useEffect(() => {
+    if (!onlinePaymentReady && settings.codEnabled && paymentMethod !== 'cod') {
+      setPaymentMethod('cod');
+    }
+  }, [onlinePaymentReady, settings.codEnabled, paymentMethod]);
 
   // Coupon state for express Buy Now or cart checkout
   const [couponInput, setCouponInput] = useState('');
@@ -595,11 +607,16 @@ const CheckoutPage = () => {
 
           {/* Payment Method */}
           <div className="p-6 sm:p-8 rounded-3xl bg-white border border-sand space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-serif text-2xl font-medium text-ink">Payment Method</h2>
-              {!capabilities.razorpayEnabled && (
+              {!capabilities.razorpayEnabled && capabilities.sandboxAvailable && (
                 <span className="text-[11px] font-semibold px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
                   Sandbox Mode Active
+                </span>
+              )}
+              {!onlinePaymentReady && (
+                <span className="text-[11px] font-semibold px-3 py-1 rounded-full bg-linen text-muted border border-sand">
+                  COD Active · Razorpay Keys Pending
                 </span>
               )}
             </div>
@@ -609,7 +626,7 @@ const CheckoutPage = () => {
                 {
                   id: 'upi',
                   title: 'UPI (GPay, PhonePe, Paytm, BHIM)',
-                  badge: 'Instant · Zero Fee',
+                  badge: onlinePaymentReady ? 'Instant · Zero Fee' : 'Requires Razorpay Keys',
                   desc: 'Pay seamlessly via UPI ID or any UPI app.',
                   icon: Smartphone,
                   iconTone: 'text-terracotta',
@@ -617,7 +634,7 @@ const CheckoutPage = () => {
                 {
                   id: 'card',
                   title: 'Credit / Debit Card',
-                  badge: 'Visa · Mastercard · RuPay',
+                  badge: onlinePaymentReady ? 'Visa · Mastercard · RuPay' : 'Requires Razorpay Keys',
                   desc: 'Encrypted card processing via Razorpay.',
                   icon: CreditCard,
                   iconTone: 'text-ink',
@@ -625,7 +642,7 @@ const CheckoutPage = () => {
                 {
                   id: 'netbanking',
                   title: 'NetBanking',
-                  badge: 'HDFC · ICICI · SBI · Axis',
+                  badge: onlinePaymentReady ? 'HDFC · ICICI · SBI · Axis' : 'Requires Razorpay Keys',
                   desc: 'Direct login authorization from 40+ Indian banks.',
                   icon: Building2,
                   iconTone: 'text-sky-700',
@@ -633,7 +650,7 @@ const CheckoutPage = () => {
                 {
                   id: 'wallet',
                   title: 'Mobile Wallets',
-                  badge: 'Amazon Pay · Paytm · Mobikwik',
+                  badge: onlinePaymentReady ? 'Amazon Pay · Paytm · Mobikwik' : 'Requires Razorpay Keys',
                   desc: 'One-tap payment using your digital wallet balance.',
                   icon: Wallet,
                   iconTone: 'text-amber-700',
@@ -641,16 +658,19 @@ const CheckoutPage = () => {
               ].map((method) => (
                 <label
                   key={method.id}
-                  className={`flex items-start gap-4 p-4 rounded-2xl border cursor-pointer transition-all ${
-                    paymentMethod === method.id
-                      ? 'border-terracotta bg-terracotta-light/30'
-                      : 'border-sand hover:border-ink/40'
+                  className={`flex items-start gap-4 p-4 rounded-2xl border transition-all ${
+                    !onlinePaymentReady
+                      ? 'border-sand/70 bg-cream/60 opacity-60 cursor-not-allowed'
+                      : paymentMethod === method.id
+                      ? 'border-terracotta bg-terracotta-light/30 cursor-pointer'
+                      : 'border-sand hover:border-ink/40 cursor-pointer'
                   }`}
                 >
                   <input
                     type="radio"
                     name="paymentMethod"
                     value={method.id}
+                    disabled={!onlinePaymentReady}
                     checked={paymentMethod === method.id}
                     onChange={() => setPaymentMethod(method.id)}
                     className="mt-1 text-terracotta focus:ring-terracotta"

@@ -3,6 +3,7 @@ import Review from '../models/Review.js';
 import StoreSettings from '../models/StoreSettings.js';
 import { ContactMessage, NewsletterSubscriber } from '../models/Engagement.js';
 import asyncHandler from '../utils/asyncHandler.js';
+import { env } from '../config/env.js';
 import { isRazorpayConfigured } from '../config/razorpay.js';
 import { isCloudinaryConfigured } from '../config/cloudinary.js';
 
@@ -18,13 +19,15 @@ export const getPublicStoreData = asyncHandler(async (_req, res) => {
       .lean(),
   ]);
 
+  const razorpayEnabled = isRazorpayConfigured();
   res.json({
     success: true,
     settings,
     banners,
     testimonials,
     capabilities: {
-      razorpayEnabled: isRazorpayConfigured(),
+      razorpayEnabled,
+      sandboxAvailable: !env.isProd && !razorpayEnabled,
       cloudinaryEnabled: isCloudinaryConfigured(),
     },
   });

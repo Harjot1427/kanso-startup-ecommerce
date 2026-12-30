@@ -23,6 +23,7 @@ const useStoreConfig = create((set, get) => ({
   categories: [],
   capabilities: {
     razorpayEnabled: false,
+    sandboxAvailable: false,
     cloudinaryEnabled: false,
   },
   loaded: false,
