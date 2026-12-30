@@ -4,6 +4,7 @@ import { env, validateRequiredProdEnv } from './config/env.js';
 import Product from './models/Product.js';
 import User from './models/User.js';
 import { seedDatabase } from './scripts/seedData.js';
+import { syncAdminCredentialsFromEnv } from './services/adminSyncService.js';
 
 const ensureInitialSeed = async () => {
   if (process.env.AUTO_SEED_IF_EMPTY !== 'true') return;
@@ -22,6 +23,7 @@ const startServer = async () => {
     validateRequiredProdEnv();
     await connectDatabase();
     await ensureInitialSeed();
+    await syncAdminCredentialsFromEnv();
 
     app.listen(env.port, () => {
       console.log(`API server listening on http://localhost:${env.port} (${env.nodeEnv})`);

@@ -9,6 +9,7 @@ import Review from '../models/Review.js';
 import StoreSettings from '../models/StoreSettings.js';
 import User from '../models/User.js';
 import Wishlist from '../models/Wishlist.js';
+import { computeAdminEnvFingerprint } from '../services/adminSyncService.js';
 
 const CATEGORIES = [
   {
@@ -668,6 +669,7 @@ export const seedDatabase = async ({ quiet = false } = {}) => {
       password: adminPassword,
       role: 'admin',
       phone: '+91 98765 43210',
+      adminEnvSyncHash: computeAdminEnvFingerprint(adminEmail, adminPassword),
     },
     {
       name: 'Ananya Sharma',
@@ -1162,8 +1164,7 @@ export const seedDatabase = async ({ quiet = false } = {}) => {
   ]);
 
   log(`Seeded: 5 categories, ${createdProducts.length} products, 3 coupons, 3 banners, 6 reviews, 3 sample orders.`);
-  log(`Admin login:    ${adminEmail} / ${adminPassword}`);
-  log(`Customer login: ${customerEmail} / ${customerPassword}`);
+  log('Admin and customer accounts seeded without exposing credentials in logs.');
 
   return {
     adminUser,

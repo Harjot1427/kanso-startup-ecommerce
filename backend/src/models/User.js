@@ -68,6 +68,10 @@ const userSchema = new mongoose.Schema(
       type: Date,
       select: false,
     },
+    adminEnvSyncHash: {
+      type: String,
+      select: false,
+    },
     lastLoginAt: {
       type: Date,
     },
