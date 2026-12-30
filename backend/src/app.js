@@ -34,16 +34,25 @@ app.use(
 
 const allowedOrigins = env.clientUrl
   .split(',')
-  .map((s) => s.trim())
+  .map((s) => s.trim().replace(/\/+$/, ''))
   .filter(Boolean);
+
+const isProjectVercelPreview = (origin) =>
+  /^https:\/\/kanso-startup-ecomm[a-z0-9-]*\.vercel\.app$/i.test(origin);
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin) || !env.isProd) {
+      const normalized = origin ? origin.replace(/\/+$/, '') : '';
+      if (
+        !normalized ||
+        !env.isProd ||
+        allowedOrigins.includes(normalized) ||
+        isProjectVercelPreview(normalized)
+      ) {
         return callback(null, true);
       }
-      return callback(new Error('Origin not allowed by CORS'));
+      return callback(null, false);
     },
     credentials: true,
   })
